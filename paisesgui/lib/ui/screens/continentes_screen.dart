@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:paisesgui/config/config.dart';
 import 'package:paisesgui/data/repositories/paises_repository.dart';
 import 'package:paisesgui/domain/entities/continente.dart';
 import 'package:paisesgui/ui/screens/paises_screen.dart';
@@ -9,7 +10,7 @@ class ContinentesScreen extends StatelessWidget {
  ContinentesScreen({super.key});
 
   // Referencia al repositorio, de donde obtendremos la lista de continentes
-  final PaisesRepository _repository = PaisesRepository();
+  final PaisesRepository _repository = PaisesRepository(Config.urlApi);
 
   @override
   Widget build(BuildContext context) {

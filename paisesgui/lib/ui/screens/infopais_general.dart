@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:paisesgui/config/config.dart';
 import 'package:paisesgui/data/repositories/paises_repository.dart';
 import 'package:paisesgui/domain/entities/pais.dart';
 import 'package:paisesgui/ui/screens/infopais_detalle.dart';
@@ -16,7 +17,7 @@ class InfoPaisGeneral extends StatefulWidget {
 }
 
 class InfoPaisAppBarState extends State<InfoPaisGeneral> {
-  final PaisesRepository _repository = PaisesRepository();
+  final PaisesRepository _repository = PaisesRepository(Config.urlApi);
   int indexActual = 0;
 
   @override

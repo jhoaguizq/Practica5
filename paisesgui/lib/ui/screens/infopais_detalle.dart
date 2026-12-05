@@ -1,6 +1,7 @@
 
 
 import 'package:flutter/material.dart';
+import 'package:paisesgui/config/config.dart';
 import 'package:paisesgui/data/repositories/paises_repository.dart';
 import 'package:paisesgui/domain/entities/pais.dart';
 import 'package:paisesgui/ui/widgets/my_weather_info.dart';
@@ -12,7 +13,7 @@ class InfoPaisDetalle extends StatelessWidget {
   });
 
     // Referencia al repositorio, de donde obtendremos la lista de continentes
-  final PaisesRepository _repository = PaisesRepository();
+  final PaisesRepository _repository = PaisesRepository(Config.urlApi);
 
   // Nombre del pais que le pasamos
   final String nombrePais;
