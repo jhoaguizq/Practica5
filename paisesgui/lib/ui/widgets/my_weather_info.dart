@@ -17,7 +17,7 @@ class MyWeatherInfo extends StatefulWidget {
 }
 
 class _MyWeatherInfoState extends State<MyWeatherInfo> {
-  Future<dynamic>? _clima;
+  late final Future<dynamic>? _clima;
 
   @override
   void initState() {
@@ -29,6 +29,8 @@ class _MyWeatherInfoState extends State<MyWeatherInfo> {
         latitud: latitud,
         longitud: longitud,
       );
+    } else {
+      _clima = null;
     }
   }
 
