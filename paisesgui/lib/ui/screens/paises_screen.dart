@@ -1,36 +1,52 @@
 import 'package:flutter/material.dart';
+import 'package:paisesgui/ui/widgets/my_circular_progress_indicator.dart';
 import 'package:paisesgui/config/config.dart';
 import 'package:paisesgui/data/repositories/paises_repository.dart';
 import 'package:paisesgui/domain/entities/pais.dart';
 import 'package:paisesgui/ui/screens/infopais_general.dart';
 
-class PaisesScreen extends StatelessWidget {
-  PaisesScreen( {
-    super.key,
-    required this.nombreContinente,
-  });
-  
-  // Referencia al repositorio, de donde obtendremos la lista de continentes
+class PaisesScreen extends StatefulWidget {
+  const PaisesScreen({super.key, required this.nombreContinente});
+  final String nombreContinente;
+
+  @override
+  State<PaisesScreen> createState() => _PaisesScreenState();
+}
+
+class _PaisesScreenState extends State<PaisesScreen> {
   final PaisesRepository _repository = PaisesRepository(Config.urlApi);
 
-  // Nombre del continente que le pasamos
-  final String nombreContinente;
+  late final Future<List<Pais>> _paises;
+
+  @override
+  void initState() {
+    super.initState();
+    _paises = _repository.getPaises(widget.nombreContinente);
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        appBar: AppBar(
-        title: Text(nombreContinente),
+      appBar: AppBar(title: Text(widget.nombreContinente)),
+      body: FutureBuilder<List<Pais>>(
+        future: _paises,
+        builder: (context, snapshot) {
+          final paises = snapshot.data;
+          if (paises != null) {
+            return _creaListaPaises(paises);
+          }
+          if (snapshot.hasError) {
+            return const Center(child: Text('Error al cargar los países'));
+          }
+          return const MyCircularProgressIndicator();
+        },
       ),
-      body: _creaListaPaises(
-            _repository.getPaises(nombreContinente),
-      )
     );
   }
 
   Widget _creaListaPaises(List<Pais> paises) {
     // Recibimos la lista de paises
-    
+
     // TO-DO
     // Debemos utilizar un ListView.builder para recorrer la lista de países
     // y generar un widget personalizado de tipo PaisCard, con la imagen y el nombre.
@@ -38,22 +54,14 @@ class PaisesScreen extends StatelessWidget {
       itemCount: paises.length,
       itemBuilder: (BuildContext context, int index) {
         final Pais pais = paises[index];
-        return PaisCard(
-          imagen: pais.imagen ?? '',
-          nombre: pais.nombre,
-        );
+        return PaisCard(imagen: pais.imagen ?? '', nombre: pais.nombre);
       },
     );
   }
 }
 
 class PaisCard extends StatelessWidget {
-
-  const PaisCard({
-    super.key,
-    required this.imagen,
-    required this.nombre,
-  });
+  const PaisCard({super.key, required this.imagen, required this.nombre});
 
   final String imagen;
   final String nombre;

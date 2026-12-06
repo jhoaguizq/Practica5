@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:paisesgui/ui/widgets/my_circular_progress_indicator.dart';
 import 'package:paisesgui/config/config.dart';
 import 'package:paisesgui/data/repositories/paises_repository.dart';
 import 'package:paisesgui/domain/entities/continente.dart';
@@ -6,30 +7,48 @@ import 'package:paisesgui/ui/screens/paises_screen.dart';
 
 /* Pantalla ContinentesScreen: muestra cinco CircleAvatar con los distintos continentes */
 
-class ContinentesScreen extends StatelessWidget {
- ContinentesScreen({super.key});
+class ContinentesScreen extends StatefulWidget {
+  const ContinentesScreen({super.key});
 
-  // Referencia al repositorio, de donde obtendremos la lista de continentes
+  @override
+  State<ContinentesScreen> createState() => _ContinentesScreenState();
+}
+
+class _ContinentesScreenState extends State<ContinentesScreen> {
   final PaisesRepository _repository = PaisesRepository(Config.urlApi);
+  late final Future<List<Continente>> _continentes;
+  @override
+  void initState() {
+    super.initState();
+    _continentes = _repository.getContinentes();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // Estructura de la pantalla Material Design
-      body: SizedBox.expand(
-        // Centramos el contenido
-        child: SingleChildScrollView(
-          // Contenedor con scroll por si nos salimos del espacio disponible
-          child:Center(
-            child: Column(
-            // Organizamos los continentes en forma de columna
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: // Obtendremos la lista de widgets con los continentes con la
-                // función privada _creaListaContinentes.
-                _creaListaContinentes(_repository.getContinentes())
-          )
-          ),
-        ),
+      body: FutureBuilder<List<Continente>>(
+        future: _continentes,
+        builder: (context, snapshot) {
+          final continentes = snapshot.data;
+          if (continentes != null) {
+            return SizedBox.expand(
+              child: SingleChildScrollView(
+                child: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: _creaListaContinentes(continentes),
+                  ),
+                ),
+              ),
+            );
+          }
+
+          if (snapshot.hasError) {
+            return const Center(child: Text('Error al cargar los continentes'));
+          }
+
+          return const MyCircularProgressIndicator();
+        },
       ),
     );
   }
@@ -66,31 +85,21 @@ class ContinenteRoundButton extends StatelessWidget {
   final String nombre;
 
   @override
-  Widget build(BuildContext context) 
-  {
-    return InkWell
-    (
-          onTap: () 
-          {
-            Navigator.push(
-              context,
-              MaterialPageRoute
-              (
-                builder: (context) => PaisesScreen( nombreContinente: nombre,)
-              )
-            );
-          },
-          child:CircleAvatar
-          (
-            radius: 110,
-            backgroundImage: NetworkImage(imagen),
-            child: Text
-            (
-              nombre,
-              style: Theme.of(context).textTheme.displayMedium
-            )
-          )
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => PaisesScreen(nombreContinente: nombre),
+          ),
+        );
+      },
+      child: CircleAvatar(
+        radius: 110,
+        backgroundImage: NetworkImage(imagen),
+        child: Text(nombre, style: Theme.of(context).textTheme.displayMedium),
+      ),
     );
-          
   }
 }

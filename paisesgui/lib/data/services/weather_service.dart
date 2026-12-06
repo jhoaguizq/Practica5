@@ -11,7 +11,8 @@ class WeatherService {
     // Lanzamos una petición GET mediante el método http.get, y esperamos a la respuesta
     http.Response response = await http.get(Uri.parse(url));
 
-    if (response.statusCode == HttpStatus.ok) {
+    if (response.statusCode == HttpStatus.ok) 
+    {
       // Descodificamos la respuesta
       String body = utf8.decode(response.bodyBytes);
       final result = jsonDecode(body);
@@ -22,5 +23,5 @@ class WeatherService {
       // Si no carga, lanzamos una excepción
       throw Exception('No se ha podido conectar');
     }
-  }
+    }
 }
